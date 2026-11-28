@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StockPilot | Inventory</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">S</span><div><strong>StockPilot</strong><small>INVENTORY CONTROL</small></div></div>
+  <div class="top-right"><span class="live-dot"></span> System operational <span class="avatar">AD</span></div>
+</header>
+<main class="container">
+  <section class="welcome">
+    <div><p class="eyebrow">OVERVIEW / INVENTORY</p><h1>Inventory dashboard</h1><p class="sub">Track stock levels, manage products, and stay ahead of low-stock alerts.</p></div>
+    <a class="button button-dark" href="#add-product">＋ Add product</a>
+  </section>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="messages">{% for category, message in messages %}<div class="message {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+  {% endwith %}
+
+  <section class="stats">
+    <article class="stat-card"><div class="stat-label">Total products <span>▦</span></div><div class="stat-value">{{ total_products }}</div><div class="stat-foot">Unique items in catalog</div></article>
+    <article class="stat-card"><div class="stat-label">Units in stock <span>▤</span></div><div class="stat-value">{{ total_units }}</div><div class="stat-foot">Across all products</div></article>
+    <article class="stat-card alert-card"><div class="stat-label">Low stock alerts <span>⚑</span></div><div class="stat-value">{{ low_stock_count }}</div><div class="stat-foot">Products at or below minimum</div></article>
+    <article class="stat-card"><div class="stat-label">Inventory value <span>＄</span></div><div class="stat-value">${{ "%.2f"|format(inventory_value) }}</div><div class="stat-foot">Based on current quantities</div></article>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading"><div><h2>Product inventory</h2><p>Manage your catalog and monitor stock status.</p></div><input id="search" class="search" placeholder="Search products or SKU…" aria-label="Search products"></div>
+    <div class="table-wrap"><table><thead><tr><th>PRODUCT</th><th>SKU</th><th>CATEGORY</th><th>QUANTITY</th><th>MIN. STOCK</th><th>UNIT PRICE</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
+      <tbody id="productRows">
+      {% for p in products %}
+        <tr data-search="{{ (p.name ~ ' ' ~ p.sku ~ ' ' ~ p.category)|lower }}">
+          <td><strong>{{ p.name }}</strong></td><td class="muted">{{ p.sku }}</td><td>{{ p.category }}</td><td><strong>{{ p.quantity }}</strong></td><td>{{ p.min_stock }}</td><td>${{ "%.2f"|format(p.price) }}</td>
+          <td>{% if p.low_stock %}<span class="pill danger">Low stock</span>{% else %}<span class="pill good">In stock</span>{% endif %}</td>
+          <td class="actions">
+            <details><summary class="action-link">Edit</summary><form class="edit-form" method="post" action="{{ url_for('update_product', product_id=p.id) }}">
+              <input name="name" value="{{ p.name }}" required aria-label="Name"><input name="category" value="{{ p.category }}" aria-label="Category">
+              <input name="quantity" type="number" min="0" value="{{ p.quantity }}" required aria-label="Quantity"><input name="min_stock" type="number" min="0" value="{{ p.min_stock }}" required aria-label="Minimum stock">
+              <input name="price" type="number" min="0" step="0.01" value="{{ p.price }}" required aria-label="Price"><button class="button small">Save</button>
+            </form></details>
+            <form method="post" action="{{ url_for('delete_product', product_id=p.id) }}" onsubmit="return confirm('Delete this product?')"><button class="delete-link" type="submit">Delete</button></form>
+          </td>
+        </tr>
+      {% else %}<tr><td colspan="8" class="empty">No products yet. Add your first product below.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="panel add-panel" id="add-product">
+    <div class="panel-heading"><div><h2>Add a product</h2><p>New items will appear in your inventory immediately.</p></div><span class="plus-icon">＋</span></div>
+    <form class="add-form" method="post" action="{{ url_for('add_product') }}">
+      <label>Product name<input name="name" placeholder="e.g. Wireless Headphones" required></label>
+      <label>SKU<input name="sku" placeholder="e.g. ELEC-004" required></label>
+      <label>Category<input name="category" placeholder="e.g. Electronics"></label>
+      <label>Quantity<input name="quantity" type="number" min="0" value="0" required></label>
+      <label>Minimum stock<input name="min_stock" type="number" min="0" value="5" required></label>
+      <label>Unit price ($)<input name="price" type="number" min="0" step="0.01" value="0" required></label>
+      <div class="form-actions"><button class="button button-dark" type="submit">Add to inventory</button></div>
+    </form>
+  </section>
+  <footer>StockPilot <span>•</span> Smart Inventory Management System <span>•</span> DevOps project</footer>
+</main>
+<script>
+const search = document.getElementById('search');
+search.addEventListener('input', () => {
+  const term = search.value.toLowerCase();
+  document.querySelectorAll('#productRows tr[data-search]').forEach(row => {
+    row.style.display = row.dataset.search.includes(term) ? '' : 'none';
+  });
+});
+</script>
+</body>
+</html>
