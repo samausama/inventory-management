@@ -17,6 +17,13 @@ pipeline {
             }
         }
 
+        stage('Docker Build') {
+            steps {
+                echo 'Building Smart Inventory Docker Image'
+                sh 'docker build -t smart-inventory:${BUILD_NUMBER} .'
+            }
+        }
+
         stage('Build Complete') {
             steps {
                 echo 'Smart Inventory CI Pipeline completed successfully!'
