@@ -14,8 +14,8 @@ spec:
     spec:
       containers:
         - name: inventory-app
-          image: smart-inventory:3
-          imagePullPolicy: Never
+          image: samausama/smart-inventory:3
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5000
           env:
