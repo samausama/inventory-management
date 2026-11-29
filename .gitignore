@@ -33,3 +33,5 @@ kubeconfig.*
 # Local Ansible configuration
 ansible/ansible.cfg
 ansible/inventory/hosts.ini
+
+k8s/secret.yaml
