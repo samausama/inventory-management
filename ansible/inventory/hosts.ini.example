@@ -1,0 +1,2 @@
+[ec2]
+inventory-server ansible_host=REPLACE_WITH_EC2_PUBLIC_IP ansible_user=ubuntu ansible_ssh_private_key_file=~/.ssh/REPLACE_WITH_PRIVATE_KEY

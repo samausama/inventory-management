@@ -6,3 +6,30 @@ venv/
 *.db
 instance/
 .DS_Store
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Kubernetes
+kubeconfig
+kubeconfig.*
+*.kubeconfig
+
+# Private keys
+*.pem
+*.key
+# Local Ansible configuration
+ansible/ansible.cfg
+ansible/inventory/hosts.ini

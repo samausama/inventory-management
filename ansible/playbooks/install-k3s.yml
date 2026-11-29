@@ -1,0 +1,54 @@
+---
+- name: Prepare EC2 and install K3s
+  hosts: ec2
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Update apt cache and install required packages
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+        name:
+          - curl
+          - ca-certificates
+        state: present
+
+    - name: Download K3s installation script
+      ansible.builtin.get_url:
+        url: https://get.k3s.io
+        dest: /tmp/k3s-install.sh
+        mode: '0755'
+
+    - name: Install K3s server
+      ansible.builtin.command: sh /tmp/k3s-install.sh
+      environment:
+        INSTALL_K3S_EXEC: "server --disable=traefik"
+      args:
+        creates: /usr/local/bin/k3s
+
+    - name: Ensure K3s service is enabled and running
+      ansible.builtin.systemd:
+        name: k3s
+        enabled: true
+        state: started
+
+    - name: Wait for Kubernetes API server
+      ansible.builtin.wait_for:
+        host: 127.0.0.1
+        port: 6443
+        delay: 5
+        timeout: 180
+
+    - name: Verify Kubernetes node status
+      ansible.builtin.command:
+        cmd: /usr/local/bin/k3s kubectl get nodes -o wide
+      register: k3s_nodes
+      changed_when: false
+      retries: 18
+      delay: 10
+      until: k3s_nodes.rc == 0 and ' Ready ' in k3s_nodes.stdout
+
+    - name: Display Kubernetes nodes
+      ansible.builtin.debug:
+        var: k3s_nodes.stdout_lines
