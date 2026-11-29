@@ -53,6 +53,10 @@ Update the following values:
 - aws_profile
 - ssh_allowed_cidr
 - public_key_path
+- ubuntu_ami_id (a valid pinned Ubuntu 24.04 AMI for the selected region)
+
+The AMI ID in the example is specific to us-east-1.
+Verify the appropriate AMI before using another AWS region.
 
 Initialize and validate Terraform:
 

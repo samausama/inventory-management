@@ -56,3 +56,7 @@ variable "public_key_path" {
   type        = string
   default     = "~/.ssh/inventory-dev-ec2.pub"
 }
+variable "ubuntu_ami_id" {
+  description = "Pinned Ubuntu 24.04 LTS AMI ID for the selected AWS region"
+  type        = string
+}
